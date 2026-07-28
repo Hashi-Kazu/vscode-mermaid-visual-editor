@@ -19,6 +19,7 @@
 | [0007](0007-pure-function-conflict-detection.md) | コンフリクト検知ロジックを純粋関数として分離 | 高 | VS Code 非依存で unit test 可能に。src/conflictDetection.ts |
 | [0008](0008-webview-scripts-not-bundled.md) | Webview スクリプトをバンドル対象外で配信 | 高 | media/*.js は esbuild を通さず素のまま Webview に配信 |
 | [0009](0009-github-actions-auto-publish.md) | Marketplace 公開を GitHub Actions で自動化 | 高 | main push 時に自動公開。publisher エージェントは push まで担当 |
+| [0010](0010-per-document-editor-panel.md) | EditorPanel の一意性スコープをドキュメント単位へ改定 | 高 | 拡張機能全体で1枚から対象ファイルごとに1枚へ。Gantt/Flowchart統合構造は維持 |
 
 ---
 

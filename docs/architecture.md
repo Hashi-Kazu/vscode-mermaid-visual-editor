@@ -201,7 +201,7 @@ vscode-mermaid-visual-editor/
 │   └── launch.json
 ├── src/
 │   ├── extension.ts         ← コマンド登録・アクティベーション
-│   ├── editorPanel.ts       ← Gantt/Flowchart共有のWebviewPanel管理・コンフリクト検知/解決
+│   ├── editorPanel.ts       ← Gantt/Flowchart共有のWebviewPanel管理・コンフリクト検知/解決（ドキュメント単位でインスタンス化、src/panelRegistry.ts で台帳管理）
 │   ├── conflictDetection.ts ← 楽観的同時実行制御の純粋ロジック（base比較・改行正規化・テスト対象）
 │   └── types.ts             ← 共通型定義
 ├── media/
@@ -237,7 +237,7 @@ vscode-mermaid-visual-editor/
     └── gantt.css            ← スタイル
 ```
 
-> WebviewPanel管理は共通の `editorPanel.ts` が担う（旧 `ganttPanel.ts` はv2.0で統合・廃止）。
+> WebviewPanel管理は共通の `editorPanel.ts` が担う（旧 `ganttPanel.ts` はv2.0で統合・廃止）。ドキュメント（対象ファイル）単位でインスタンス化され、`src/panelRegistry.ts` の台帳がファイルごとに1インスタンスを管理する（ADR 0010）。
 
 ### 5.3 フローチャート固有ファイル
 
@@ -250,7 +250,7 @@ vscode-mermaid-visual-editor/
     └── flowchart.css        ← スタイル
 ```
 
-> WebviewPanel管理は共通の `editorPanel.ts` が担う（旧 `flowchartPanel.ts` はv2.0で統合・廃止）。
+> WebviewPanel管理は共通の `editorPanel.ts` が担う（旧 `flowchartPanel.ts` はv2.0で統合・廃止）。ドキュメント（対象ファイル）単位でインスタンス化され、`src/panelRegistry.ts` の台帳がファイルごとに1インスタンスを管理する（ADR 0010）。
 
 ---
 
@@ -258,7 +258,7 @@ vscode-mermaid-visual-editor/
 
 ### 6.1 コード地図
 
-- `src/editorPanel.ts`: Gantt/Flowchart 共有の WebviewPanel 管理・安全な文書切替・双方向同期・全文置換書き込み・コンフリクト検知/解決（`_requestDocumentSwitch` / `_runDocumentOperation` / `_writeDocument` / `_doWrite` / `_doApplyGanttData` / `_applyQueue` / `_documentOperationQueue` / `_isOperating`）
+- `src/editorPanel.ts`: Gantt/Flowchart 共有の WebviewPanel 管理・安全な文書切替・双方向同期・全文置換書き込み・コンフリクト検知/解決（`_requestDocumentSwitch` / `_runDocumentOperation` / `_writeDocument` / `_doWrite` / `_doApplyGanttData` / `_applyQueue` / `_documentOperationQueue` / `_isOperating`）。ドキュメント単位でインスタンス化され、`src/panelRegistry.ts`（`PanelRegistry<EditorPanel>`）がファイルごとに1インスタンスを台帳管理する（ADR 0010）
 - パース/シリアライズ: `src/{gantt,flowchart}{Parser,Serializer}.ts`
 - Webview 側操作: `media/{gantt,flowchart}.js`（バンドル対象外で素のまま配信）
 - テスト対象純粋ロジック: `src/conflictDetection.ts`

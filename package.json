@@ -2,7 +2,7 @@
   "name": "vscode-mermaid-visual-editor",
   "displayName": "Markdown マーメイドビジュアルエディタ",
   "description": "Mermaid記法の図をリアルタイムプレビュー・編集するVS Code拡張機能",
-  "version": "2.17.4",
+  "version": "2.18.0",
   "publisher": "Hashi-Kazu",
   "repository": {
     "type": "git",
@@ -103,7 +103,7 @@
         "mermaid.followActiveEditor": {
           "type": "boolean",
           "default": true,
-          "description": "開いているMermaidエディタを、アクティブな対応ガント／フローチャート文書へ自動的に追従させます。"
+          "description": "対応するガント／フローチャート文書がアクティブになったとき、そのファイル用に開いているMermaidエディタパネルを自動的に前面表示します。"
         }
       }
     }
@@ -112,7 +112,7 @@
     "vscode:prepublish": "node esbuild.js --production",
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
-    "test": "esbuild test/serializers.test.ts test/parsers.test.ts test/conflictDetection.test.ts test/svgExport.test.ts test/backupNaming.test.ts --bundle --platform=node --format=cjs --external:vscode --outdir=dist-test && node --test dist-test/serializers.test.js dist-test/parsers.test.js dist-test/conflictDetection.test.js dist-test/svgExport.test.js dist-test/backupNaming.test.js",
+    "test": "esbuild test/serializers.test.ts test/parsers.test.ts test/conflictDetection.test.ts test/svgExport.test.ts test/backupNaming.test.ts test/panelRegistry.test.ts --bundle --platform=node --format=cjs --external:vscode --outdir=dist-test && node --test dist-test/serializers.test.js dist-test/parsers.test.js dist-test/conflictDetection.test.js dist-test/svgExport.test.js dist-test/backupNaming.test.js dist-test/panelRegistry.test.js",
     "package": "npx vsce package"
   },
   "devDependencies": {
