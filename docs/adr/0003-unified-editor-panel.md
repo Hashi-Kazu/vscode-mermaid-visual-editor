@@ -29,3 +29,4 @@ v1.5.0 でフローチャートビューアを追加した際、Gantt 用の `Ga
 - 旧 `src/ganttPanel.ts`・`src/flowchartPanel.ts` は廃止。
 - `EditorPanel` が Gantt/Flowchart 双方の WebviewPanel ライフサイクルと `postMessage` を管理する。
 - 新しいダイアグラム型を追加する際は `EditorPanel` を拡張する（architecture.md §2.1 参照）。
+- ADR 0010（v2.18.0）により、本 ADR が定めた「単一 WebviewPanel 共有」の一意性スコープは「拡張機能全体で1枚」から「対象ドキュメントごとに1枚」へ改定された。Gantt/Flowchart が1つの `EditorPanel` を共有するという本決定の核心は維持される。

@@ -12,6 +12,7 @@ import {
 import { GanttData, GanttTask, WebToExt, FlowWebToExt } from './types';
 import { exportDefaultPath, exportEncoding } from './svgExport';
 import { backupTimestamp, backupFileName } from './backupNaming';
+import { documentKey, PanelRegistry } from './panelRegistry';
 
 export type DiagramType = 'gantt' | 'flowchart';
 
@@ -29,8 +30,17 @@ function isSupportedDocument(doc: vscode.TextDocument): boolean {
 }
 
 export class EditorPanel {
-  static currentPanel: EditorPanel | undefined;
+  // One EditorPanel instance per document key (see panelRegistry.ts). Files
+  // are tracked independently so opening several Mermaid files each gets its
+  // own persistent panel instead of sharing a single extension-wide panel.
+  private static readonly _panels = new PanelRegistry<EditorPanel>();
 
+  /** Read-only accessor for tests/debugging: number of currently open panels. */
+  static get openPanelCount(): number {
+    return EditorPanel._panels.size;
+  }
+
+  private readonly _key: string;
   private readonly _panel: vscode.WebviewPanel;
   private readonly _extensionUri: vscode.Uri;
   private _document: vscode.TextDocument;
@@ -61,15 +71,18 @@ export class EditorPanel {
     doc: vscode.TextDocument,
     preferredType?: DiagramType
   ): void {
-    const type = preferredType ?? detectType(doc.getText());
+    const key = documentKey(doc.uri);
+    const existing = EditorPanel._panels.get(key);
 
-    if (EditorPanel.currentPanel) {
-      const ep = EditorPanel.currentPanel;
-      ep._panel.reveal(vscode.ViewColumn.Beside);
-      ep._requestDocumentSwitch(doc, type);
+    if (existing) {
+      existing._panel.reveal(existing._panel.viewColumn ?? vscode.ViewColumn.Beside);
+      if (preferredType && preferredType !== existing._type) {
+        existing._requestDocumentSwitch(doc, preferredType);
+      }
       return;
     }
 
+    const type = preferredType ?? detectType(doc.getText());
     const panel = vscode.window.createWebviewPanel(
       'mermaidEditor',
       'Mermaid エディタ',
@@ -81,14 +94,14 @@ export class EditorPanel {
       }
     );
 
-    EditorPanel.currentPanel = new EditorPanel(panel, extensionUri, doc, type);
+    EditorPanel._panels.set(key, new EditorPanel(panel, extensionUri, doc, type));
   }
 
   static followActiveDocument(doc: vscode.TextDocument): void {
-    if (!EditorPanel.currentPanel || !isSupportedDocument(doc)) return;
-    const ep = EditorPanel.currentPanel;
-    if (!ep._isSwitchPending && ep._document.uri.toString() === doc.uri.toString()) return;
-    ep._requestDocumentSwitch(doc, detectType(doc.getText()));
+    if (!isSupportedDocument(doc)) return;
+    const panel = EditorPanel._panels.get(documentKey(doc.uri));
+    if (!panel) return; // no panel for this document — do not steal or create one
+    panel._panel.reveal(panel._panel.viewColumn ?? vscode.ViewColumn.Beside, true);
   }
 
   private constructor(
@@ -97,10 +110,12 @@ export class EditorPanel {
     doc: vscode.TextDocument,
     type: DiagramType | null
   ) {
+    this._key = documentKey(doc.uri);
     this._panel = panel;
     this._extensionUri = extensionUri;
     this._document = doc;
     this._type = type;
+    this._panel.title = `Mermaid エディタ — ${path.basename(doc.fileName)}`;
 
     this._panel.webview.html = this._buildHtml();
     this._panel.onDidDispose(() => this.dispose(), null, this._disposables);
@@ -874,7 +889,7 @@ export class EditorPanel {
   }
 
   dispose(): void {
-    EditorPanel.currentPanel = undefined;
+    EditorPanel._panels.deleteIf(this._key, this);
     clearTimeout(this._debounceTimer);
     this._documentChangeDisposable?.dispose();
     this._panel.dispose();
