@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.18.1] - 2026-07-31
+
+### ドキュメント
+- README と `package.json` の `description` を、ファイル単位ビューアパネル・`mermaid.followActiveEditor` 設定など v2.18.0 時点の実装内容に合わせて更新
+
 ## [2.18.0] - 2026-07-28
 
 ### Added

@@ -1,8 +1,8 @@
 {
   "name": "vscode-mermaid-visual-editor",
   "displayName": "Markdown マーメイドビジュアルエディタ",
-  "description": "Mermaid記法の図をリアルタイムプレビュー・編集するVS Code拡張機能",
-  "version": "2.18.0",
+  "description": "Mermaidのガントチャート／フローチャートを、ドラッグ&ドロップ等でコードを手書きせずにビジュアル編集できるVS Code拡張機能",
+  "version": "2.18.1",
   "publisher": "Hashi-Kazu",
   "repository": {
     "type": "git",
