@@ -159,7 +159,7 @@
     if (pendingEditNodeId) {
       const nid = pendingEditNodeId;
       pendingEditNodeId = null;
-      setTimeout(() => startNodeLabelEdit(nid), 50);
+      setTimeout(() => startNodeLabelEdit(nid, true), 50);
     }
   }
 
@@ -479,14 +479,14 @@
   // ── Inline label edit (nodes) ─────────────────────────────────────────────
   let editState = null;
 
-  function startNodeLabelEdit(nodeId) {
+  function startNodeLabelEdit(nodeId, selectAll) {
     const info = nodeRegistry.get(nodeId);
     if (!info) return;
     const bbox = info.el.getBoundingClientRect();
 
     const currentLabel = getCurrentNodeLabel(info.el);
     editState = { kind: 'node', nodeId };
-    showEditInput(bbox, currentLabel);
+    showEditInput(bbox, currentLabel, selectAll);
   }
 
   function getCurrentNodeLabel(nodeEl) {
@@ -518,7 +518,15 @@
     showEditInput(box, currentLabel);
   }
 
-  function showEditInput(bbox, value) {
+  // テキスト入力へフォーカスし、キャレットを末尾に置く（selectAll=true のときのみ全選択）
+  function focusInput(input, selectAll) {
+    input.focus();
+    if (selectAll) { input.select(); return; }
+    const n = input.value.length;
+    try { input.setSelectionRange(n, n); } catch (_) { /* type=date 等 setSelectionRange 非対応 */ }
+  }
+
+  function showEditInput(bbox, value, selectAll) {
     // ズーム倍率に合わせて入力欄の文字サイズを少しだけ拡大する。
     // 固定だと拡大表示中に小さく見えるが、倍率比例だと大きすぎるため
     // 平方根で緩やかに増やし、上限を抑える。
@@ -531,8 +539,7 @@
     editOverlay.style.left = (bbox.left + bbox.width / 2) + 'px';
     editOverlay.style.top  = (bbox.top + bbox.height / 2) + 'px';
     editOverlay.classList.add('visible');
-    editInput.focus();
-    editInput.select();
+    focusInput(editInput, selectAll === true);
   }
 
   function commitEdit() {
