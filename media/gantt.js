@@ -1618,7 +1618,7 @@
     const ind = document.getElementById('drop-indicator');
     if (ind && target) {
       const rect = target.el.getBoundingClientRect();
-      ind.style.top = (target.position === 'before' ? rect.top : rect.bottom) - 1 + 'px';
+      ind.style.top = (target.sectionDrop || target.position === 'after' ? rect.bottom : rect.top) - 1 + 'px';
       if (target.sectionDrop) {
         target.el.classList.add('drop-into-section');
       }
@@ -2080,4 +2080,22 @@
 
   /* ── Ready ── */
   vscode.postMessage({ type: 'ready' });
+
+  // テスト専用フック: webview上（module未定義環境）では実行されず、
+  // node --test 等のNode環境でのみ内部関数・状態を露出する(#49)。
+  // eslint-disable-next-line no-undef
+  if (typeof module !== 'undefined' && module.exports) {
+    // eslint-disable-next-line no-undef
+    module.exports = {
+      findDropTarget,
+      __setTestState(state) {
+        if (Object.prototype.hasOwnProperty.call(state, 'ganttData')) ganttData = state.ganttData;
+        if (Object.prototype.hasOwnProperty.call(state, 'rowIndex')) rowIndex = state.rowIndex;
+        if (Object.prototype.hasOwnProperty.call(state, 'collapsedSections')) {
+          collapsedSections.clear();
+          state.collapsedSections.forEach(si => collapsedSections.add(si));
+        }
+      },
+    };
+  }
 })();

@@ -2,7 +2,7 @@
   "name": "vscode-mermaid-visual-editor",
   "displayName": "Markdown マーメイドビジュアルエディタ",
   "description": "Mermaidのガントチャート／フローチャートを、ドラッグ&ドロップ等でコードを手書きせずにビジュアル編集できるVS Code拡張機能",
-  "version": "2.18.2",
+  "version": "2.18.3",
   "publisher": "Hashi-Kazu",
   "repository": {
     "type": "git",
@@ -112,7 +112,7 @@
     "vscode:prepublish": "node esbuild.js --production",
     "build": "node esbuild.js",
     "watch": "node esbuild.js --watch",
-    "test": "esbuild test/serializers.test.ts test/parsers.test.ts test/conflictDetection.test.ts test/svgExport.test.ts test/backupNaming.test.ts test/panelRegistry.test.ts --bundle --platform=node --format=cjs --external:vscode --outdir=dist-test && node --test dist-test/serializers.test.js dist-test/parsers.test.js dist-test/conflictDetection.test.js dist-test/svgExport.test.js dist-test/backupNaming.test.js dist-test/panelRegistry.test.js",
+    "test": "esbuild test/serializers.test.ts test/parsers.test.ts test/conflictDetection.test.ts test/svgExport.test.ts test/backupNaming.test.ts test/panelRegistry.test.ts test/ganttDropIndicator.test.ts --bundle --platform=node --format=cjs --external:vscode --outdir=dist-test && node --test dist-test/serializers.test.js dist-test/parsers.test.js dist-test/conflictDetection.test.js dist-test/svgExport.test.js dist-test/backupNaming.test.js dist-test/panelRegistry.test.js dist-test/ganttDropIndicator.test.js",
     "package": "npx vsce package"
   },
   "devDependencies": {
