@@ -749,6 +749,14 @@
     document.removeEventListener('mousemove', moveGhost);
   }
 
+  // テキスト入力へフォーカスし、キャレットを末尾に置く（selectAll=true のときのみ全選択）
+  function focusInput(input, selectAll) {
+    input.focus();
+    if (selectAll) { input.select(); return; }
+    const n = input.value.length;
+    try { input.setSelectionRange(n, n); } catch (_) { /* type=date 等 setSelectionRange 非対応 */ }
+  }
+
   /* ── Inline edit (gantt title in corner cell) ── */
   function startTitleEdit(cornerEl) {
     finishEdit(false);
@@ -758,7 +766,7 @@
     cornerEl.textContent = '';
     cornerEl.appendChild(input);
     editingEl = { input, original: ganttData.title || '', type: 'title' };
-    input.focus(); input.select();
+    focusInput(input, false);
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter')  { e.preventDefault(); finishEdit(true); }
       if (e.key === 'Escape') { e.preventDefault(); finishEdit(false); }
@@ -788,14 +796,14 @@
     showTaskEditPopup(+bar.dataset.si, +bar.dataset.ti, e.clientX, e.clientY);
   }
 
-  function startTaskEdit(si, ti, bar) {
+  function startTaskEdit(si, ti, bar, selectAll) {
     finishEdit(false);
     const task = ganttData.sections[si].tasks[ti];
     const input = el('input', 'bar-edit-input');
     input.value = task.label;
     bar.appendChild(input);
     editingEl = { input, si, ti, original: task.label, type: 'task' };
-    input.focus(); input.select();
+    focusInput(input, selectAll === true);
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter')  { e.preventDefault(); finishEdit(true); }
       if (e.key === 'Escape') { e.preventDefault(); finishEdit(false); }
@@ -806,7 +814,7 @@
   }
 
   /* ── Inline edit (label cell — milestones & task labels) ── */
-  function startLabelInlineEdit(si, ti, labelCell) {
+  function startLabelInlineEdit(si, ti, labelCell, selectAll) {
     finishEdit(false);
     const task = ganttData.sections[si].tasks[ti];
     const labelSpan = labelCell.querySelector('.task-label-text');
@@ -816,7 +824,7 @@
     input.style.width = '140px';
     labelSpan.replaceWith(input);
     editingEl = { input, si, ti, original: task.label, type: 'task' };
-    input.focus(); input.select();
+    focusInput(input, selectAll === true);
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter')  { e.preventDefault(); finishEdit(true); }
       if (e.key === 'Escape') { e.preventDefault(); finishEdit(false); }
@@ -834,7 +842,7 @@
     input.value = sec.name;
     nameSpan.replaceWith(input);
     editingEl = { input, si, original: sec.name, type: 'section' };
-    input.focus(); input.select();
+    focusInput(input, false);
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter')  { e.preventDefault(); finishEdit(true); }
       if (e.key === 'Escape') { e.preventDefault(); finishEdit(false); }
@@ -1367,8 +1375,7 @@
     popup.style.top        = top  + 'px';
     popup.style.visibility = '';
 
-    nameInput.focus();
-    nameInput.select();
+    focusInput(nameInput, false);
 
     function apply() {
       const newName = nameInput.value.trim();
@@ -1441,7 +1448,7 @@
     vscode.postMessage({ type: 'structuralEdit', gantt: ganttData });
     render();
     const bar = document.querySelector(`.gantt-bar[data-si="${si}"][data-ti="${newTi}"]`);
-    if (bar) startTaskEdit(si, newTi, bar);
+    if (bar) startTaskEdit(si, newTi, bar, true);
   }
 
   function addMilestone(si, afterTi) {
@@ -1455,7 +1462,7 @@
     render();
     const newTi = afterTi + 1;
     const row = rowIndex.find(r => r.type === 'task' && r.si === si && r.ti === newTi);
-    if (row) startLabelInlineEdit(si, newTi, row.el);
+    if (row) startLabelInlineEdit(si, newTi, row.el, true);
   }
 
   function duplicateTask(si, ti) {
