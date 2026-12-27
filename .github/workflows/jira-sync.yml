@@ -1,8 +1,37 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# 【自動起動を停止中】2026-12-27
+#
+# 連携先の Jira サイト https://hashi-kazu.atlassian.net が解決不能になったため、
+# 本ワークフローの自動起動（opened）を停止している。
+#
+# 根拠（2026-12-27 時点の実測）:
+#   - サイトルートが HTTP 404
+#   - 公開エンドポイント /_edge/tenant_info が「Page unavailable」を返す。
+#     これは存在しないテナントに対する定型ページで、でっち上げた
+#     zzz-no-such-site-9f3k2.atlassian.net と応答が完全に一致する
+#   - status.atlassian.com は All Systems Operational（Atlassian 側の障害ではない）
+#   - 実際に POST /rest/api/3/issue が 404 で失敗した
+#     （ai-test-process-mcp Issue #255 起票時 / run 52106679346）
+#
+# continue-on-error での握りつぶしは採らない。Jira に何も登録できていないのに
+# 実行結果だけ緑になるのは「宣言と実体の食い違い」そのものであり、各リポジトリの
+# 設計方針（検査不能を合格として出さない）に反するため、明示的に停止する。
+#
+# 復旧手順:
+#   1. admin.atlassian.com でサイトの存在とURLを確認する
+#   2. URL が変わっていれば本テンプレート内の atlassian.net ホストを更新する
+#   3. 下記 on: を元の形へ戻す
+#        on:
+#          issues:
+#            types: [opened]
+#   4. _repo-templates で sync-workflows.ps1 を実行し全リポジトリへ同期する
+#
+# 停止中も workflow_dispatch から手動実行できる（疎通確認用）。
+# ─────────────────────────────────────────────────────────────────────────────
 name: Jira Sync
 
 on:
-  issues:
-    types: [opened]
+  workflow_dispatch:
 
 permissions:
   issues: write
